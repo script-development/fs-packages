@@ -39,7 +39,7 @@
         "happy-dom": "^21.0.3",
         "oxfmt": "^0.80.0",
         "oxlint": "^1.95",
-        "playwright": "^1.65.1",
+        "playwright": "^1.65.2",
         "publint": "^0.3.25",
         "tsdown": "^0.23.7",
         "typescript": "^6.0",
