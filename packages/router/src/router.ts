@@ -87,11 +87,10 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
     // flight — and paint the fallback. `install()` opens the window for exactly that reason;
     // `goToRoute`/`replaceRoute` are the same entry point reached from consumer code.
     //
-    // Closing in a `finally` is safe BECAUSE the window is a count (WR-1119 r8). The hop this
+    // Closing in a `finally` is safe BECAUSE the window is a count (WR-1119). The hop this
     // wrapper aborts in order to dispatch a redirect resolves while its successor is still running
     // its guards — but the successor's own dispatch was counted in, synchronously, before the
-    // predecessor could be aborted, so the count never reaches zero across a chain. Under the
-    // boolean this was not true and the close had to be withheld here.
+    // predecessor could be aborted, so the count never reaches zero across a chain.
     // A hop this service aborts in order to dispatch a middleware redirect resolves on the abort,
     // while the router is still on the previous route. Its caller asked for a navigation, so it
     // waits for the redirect it was handed off to — keyed by the aborted hop's `to`, which
@@ -117,9 +116,9 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
             // `triggerError`, so on a cold start this is the only path that can settle readiness.
             settleReadiness(error);
 
-            // ...and, after the latch has closed, the only path that can REPORT it either: a
-            // post-settle `goToRoute('nope')` reached no reporter at all and was visible solely as
-            // the caller's rejection — invisible to `RouterLink`, which drops the promise. Last
+            // ...and, after the latch has closed, the only path that can REPORT it either: without
+            // it a post-settle `goToRoute('nope')` reaches no reporter at all and is visible solely
+            // as the caller's rejection — invisible to `RouterLink`, which drops the promise. Last
             // resort by construction: it defers to whoever recorded first. A redirect dispatch
             // opts OUT (`reportUnreported: false`) because it has its own designated reporter,
             // which names the redirect rather than the navigation.
@@ -229,7 +228,7 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
     // would flash the not-found fallback between the abort and the redirected hop finalizing.
     // A service nobody navigates leaves it false, so an un-navigated view keeps the fallback.
     //
-    // It is DERIVED from two counts, not set directly (WR-1119 r8). Two navigations can be
+    // It is DERIVED from two counts, not set directly (WR-1119). Two navigations can be
     // outstanding at once — a redirect chain always has two, and nothing stops a consumer
     // dispatching two hops in one turn — and a boolean cannot say "one of the two ended", so
     // whichever ended first closed the window for both. The counts answer different questions and
@@ -278,8 +277,8 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
     // Set once, by the first navigation that is not a redirect-abort of this wrapper's own making.
     let settled = false;
     let markSettled!: () => void;
-    // Resolves — never rejects — on both success and genuine failure. A rejecting readiness promise
-    // on a cancelled first hop is what hung consumers before.
+    // Resolves — never rejects — on both success and genuine failure, so a cancelled first hop
+    // cannot hang a consumer that awaits readiness.
     const readyPromise = new Promise<void>((resolve) => {
         markSettled = resolve;
     });
@@ -295,7 +294,7 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
     //
     // Keyed by object identity, so two failures can never be confused for one. A primitive throw
     // cannot be recorded at all and is therefore always reported — loud on the case the ledger
-    // cannot track, because a silent path is the failure class this release exists to close.
+    // cannot track, because a silent path is the failure class this ledger exists to close.
     const reportedFailures = new WeakSet<object>();
 
     // `WeakSet.add` THROWS for a primitive, so an untrackable throw is simply never recorded.
@@ -310,12 +309,12 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
     // The one place readiness settles. vue-router has THREE terminal paths and `afterEach` is only
     // one of them: a guard that throws is routed through `triggerError`, which skips `afterEach`
     // entirely, and `router.push({name})` throws synchronously for an unknown name. Settling from
-    // a single path is what left a thrown guard with an `isReady()` that never settled.
+    // a single path would leave a thrown guard with an `isReady()` that never settles.
     //
-    // It does NOT touch the in-flight window. Those were one function until r8, and fusing them is
-    // what let a hop that ended early close a window another hop still needed: the window is a
-    // count every terminal decrements, settling is a once-per-service latch each terminal decides
-    // separately whether to trip. Idempotent, so every terminal path may call it.
+    // It does NOT touch the in-flight window. Fused with it, a hop that ended early would close a
+    // window another hop still needs: the window is a count every terminal decrements, settling is
+    // a once-per-service latch each terminal decides separately whether to trip. Idempotent, so
+    // every terminal path may call it.
     const settleReadiness = (failure?: unknown): void => {
         if (settled) return;
 
@@ -343,7 +342,7 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
     //
     // Every aborted hop always produces exactly one `afterEach`, so the set always drains. What
     // membership CANNOT say is WHICH hop an entry belongs to, and with two hops outstanding on the
-    // same path that matters — see the read order in `afterEach` below (WR-1119 r8).
+    // same path that matters — see the read order in `afterEach` below (WR-1119).
     const redirectAbortedPaths = new Set<string>();
 
     const beforeRouteMiddleware: BeforeRouteMiddleware<Routes>[] = [];
@@ -420,12 +419,12 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
         // `cancelled` (type 8), which can only happen because another navigation started. Settling
         // on either would warn about a cold start that is in fact proceeding.
 
-        // ORDER IS LOAD-BEARING (WR-1119 r8). A hop a later navigation overtook is cancelled by
+        // ORDER IS LOAD-BEARING (WR-1119). A hop a later navigation overtook is cancelled by
         // vue-router BEFORE its guards run, so it never reached the abort this wrapper's redirect
-        // uses and never marked anything. Reading the mark first let it consume the OTHER hop's:
-        // two `goToRoute` calls in one turn against a redirecting middleware produced one mark
-        // (only the overtaker runs guards), the cancelled hop drained it, and the hop that placed
-        // it then read itself as an ordinary abort and warned about a cold start that was
+        // uses and never marked anything. Reading the mark first would let it consume the OTHER
+        // hop's: two `goToRoute` calls in one turn against a redirecting middleware produce one
+        // mark (only the overtaker runs guards), the cancelled hop drains it, and the hop that
+        // placed it then reads itself as an ordinary abort and warns about a cold start that is
         // succeeding. Ask the question a cancelled hop can answer from its own `failure` first,
         // and only consume a mark for a hop that could actually have placed one.
         const supersededByLaterNavigation = isNavigationFailure(failure, NavigationFailureType.cancelled);
@@ -444,7 +443,7 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
     // once-per-service latch. `triggerError` emits its own `console.error(error)` only while no
     // error listener is registered, so the mere existence of this line makes fs-router the reporter
     // for every navigation — and settling is a once-per-service fact while reporting a failure is
-    // not (WR-1119 r6, ADR-0048). `settleReadiness()` is called WITHOUT the error so the
+    // not (WR-1119, ADR-0048). `settleReadiness()` is called WITHOUT the error so the
     // cancel-channel warn above cannot also fire: one failure, one line, first hop or later.
     // The error is recorded before it is reported so the redirect reporter below can defer to this
     // one; the reporting itself stays unconditional.
@@ -453,11 +452,11 @@ export const createRouterService = <Routes extends RouteRecordRaw[]>(
         console.error('fs-router: navigation failed', error);
         endHop();
 
-        // The supersession check `afterEach` has carried since round 4, in the only form this path
-        // can express it. `onError` is handed neither a `to` nor a `failure`, so it cannot ask
-        // WHICH hop ended — only whether any other is still running. Without it, a hop whose guard
-        // throws after a successor overtook it settled readiness on the spot, and a consumer that
-        // awaits `isReady()` before mounting mounted on the sentinel.
+        // The supersession check `afterEach` makes, in the only form this path can express it.
+        // `onError` is handed neither a `to` nor a `failure`, so it cannot ask WHICH hop ended —
+        // only whether any other is still running. Without it, a hop whose guard throws after a
+        // successor overtook it would settle readiness on the spot, and a consumer that awaits
+        // `isReady()` before mounting would mount on the sentinel.
         if (openHops === 0) settleReadiness();
     });
 
