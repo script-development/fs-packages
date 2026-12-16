@@ -137,35 +137,14 @@ export const createHttpService = (baseURL: string, options?: HttpServiceOptions)
     // unguarded (throws propagate — the deliberate escape hatch). The stored
     // (possibly wrapped) function is what's pushed AND what unregister removes,
     // so reference identity holds.
-    const registerRequestMiddleware = (
-        fn: RequestMiddlewareFunc,
-        opts?: RegisterMiddlewareOptions,
-    ): UnregisterMiddleware => {
-        const middleware = opts?.guard === false ? fn : guarded(fn, onMiddlewareError);
-        requestMiddleware.push(middleware);
+    const registerOn =
+        <T>(stack: ((arg: T) => void)[]) =>
+        (fn: (arg: T) => void, opts?: RegisterMiddlewareOptions): UnregisterMiddleware => {
+            const middleware = opts?.guard === false ? fn : guarded(fn, onMiddlewareError);
+            stack.push(middleware);
 
-        return unregister(requestMiddleware, middleware);
-    };
-
-    const registerResponseMiddleware = (
-        fn: ResponseMiddlewareFunc,
-        opts?: RegisterMiddlewareOptions,
-    ): UnregisterMiddleware => {
-        const middleware = opts?.guard === false ? fn : guarded(fn, onMiddlewareError);
-        responseMiddleware.push(middleware);
-
-        return unregister(responseMiddleware, middleware);
-    };
-
-    const registerResponseErrorMiddleware = (
-        fn: ResponseErrorMiddlewareFunc,
-        opts?: RegisterMiddlewareOptions,
-    ): UnregisterMiddleware => {
-        const middleware = opts?.guard === false ? fn : guarded(fn, onMiddlewareError);
-        responseErrorMiddleware.push(middleware);
-
-        return unregister(responseErrorMiddleware, middleware);
-    };
+            return unregister(stack, middleware);
+        };
 
     return {
         getRequest,
@@ -175,8 +154,8 @@ export const createHttpService = (baseURL: string, options?: HttpServiceOptions)
         deleteRequest,
         downloadRequest,
         previewRequest,
-        registerRequestMiddleware,
-        registerResponseMiddleware,
-        registerResponseErrorMiddleware,
+        registerRequestMiddleware: registerOn(requestMiddleware),
+        registerResponseMiddleware: registerOn(responseMiddleware),
+        registerResponseErrorMiddleware: registerOn(responseErrorMiddleware),
     };
 };
