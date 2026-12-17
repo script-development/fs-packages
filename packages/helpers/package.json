@@ -1,6 +1,6 @@
 {
     "name": "@script-development/fs-helpers",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "description": "Tree-shakeable shared utility helpers: deep copy, type guards, case conversion, and browser download",
     "homepage": "https://packages.script.nl/packages/helpers",
     "license": "MIT",
@@ -42,7 +42,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "string-ts": "^2.4.0"
+        "string-ts": "^3.0.0"
     },
     "devDependencies": {
         "happy-dom": "^21.0.3"

@@ -1,5 +1,11 @@
 # @script-development/fs-translation
 
+## 0.1.2 — 2026-12-17
+
+### Patch Changes
+
+- `string-ts` moves to `^3.0.0`, and the `vue` peer range to `^3.5.47`. No change in behavior: the service uses only `replaceAll` with a plain string.
+
 ## 0.1.1 — 2026-06-01
 
 ### Patch Changes

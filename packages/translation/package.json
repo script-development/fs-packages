@@ -1,6 +1,6 @@
 {
     "name": "@script-development/fs-translation",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Type-safe reactive i18n service for Vue 3 — multi-locale, dot-notation keys, parameter interpolation, memoized computed refs",
     "homepage": "https://packages.script.nl/packages/translation",
     "license": "MIT",
@@ -42,7 +42,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "string-ts": "^2.4.0"
+        "string-ts": "^3.0.0"
     },
     "devDependencies": {
         "vue": "^3.5.47"
