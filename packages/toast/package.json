@@ -42,7 +42,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "vue-component-type-helpers": "^3.3.14"
+        "vue-component-type-helpers": "^3.4.1"
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
