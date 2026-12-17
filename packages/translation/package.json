@@ -42,7 +42,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "string-ts": "^2.4.0"
+        "string-ts": "^3.0.0"
     },
     "devDependencies": {
         "vue": "^3.5.46"
