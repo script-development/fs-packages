@@ -10,12 +10,11 @@ import {useListbox} from '../src/composables/useListbox';
 
 // The component suites (SingleSelect / Combobox) exercise the composable's behaviour against
 // the REAL floating-ui. This suite pins the things they cannot see: the exact layout policy
-// handed to floating-ui (the family defaults, and the `floatingOptions` overrides), the
-// hide()-middleware visibility gate (driven off a controlled `middlewareData`), and the
-// clear-entry option combinations no component produces (a rendered entry without a commit
-// callback). Middleware factories return opaque objects, so each is mocked to a marker
-// recording its args (vi.mock is hoisted above the imports, so the top-level import gets the
-// mock too).
+// handed to floating-ui, the hide()-middleware visibility gate (driven off a controlled
+// `middlewareData`), and the clear-entry option combinations no component produces (a rendered
+// entry without a commit callback). Middleware factories return opaque objects, so each is
+// mocked to a marker recording its args (vi.mock is hoisted above the imports, so the top-level
+// import gets the mock too).
 const floatingMock = vi.hoisted(() => ({
     styles: {position: 'absolute', top: '0px'} as Record<string, string>,
     middlewareData: {} as Record<string, unknown>,
@@ -70,8 +69,8 @@ const lastFloatingConfig = () => vi.mocked(useFloating).mock.calls.at(-1)?.[2];
 const key = (name: string, modifiers?: KeyboardEventInit): KeyboardEvent =>
     new KeyboardEvent('keydown', {key: name, cancelable: true, ...modifiers});
 
-describe('useListbox floating options', () => {
-    it('applies the family layout policy by default (bottom-start, offset 4, top-start flip, shift 8)', () => {
+describe('useListbox floating layout', () => {
+    it('applies the family layout policy (bottom-start, offset 4, top-start flip, shift 8)', () => {
         const wrapper = mount(Harness);
 
         expect(lastFloatingConfig()).toMatchObject({
@@ -80,33 +79,6 @@ describe('useListbox floating options', () => {
                 {name: 'offset', value: 4},
                 {name: 'flip', config: {fallbackPlacements: ['top-start']}},
                 {name: 'shift', config: {padding: 8}},
-                {name: 'size', config: {apply: expect.any(Function)}},
-                {name: 'hide'},
-            ],
-        });
-        wrapper.unmount();
-    });
-
-    it('honours every floatingOptions override', () => {
-        const wrapper = mount(Harness, {
-            props: {
-                overrides: {
-                    floatingOptions: {
-                        placement: 'top-end',
-                        offset: 12,
-                        fallbackPlacements: ['bottom-end'],
-                        shiftPadding: 2,
-                    },
-                },
-            },
-        });
-
-        expect(lastFloatingConfig()).toMatchObject({
-            placement: 'top-end',
-            middleware: [
-                {name: 'offset', value: 12},
-                {name: 'flip', config: {fallbackPlacements: ['bottom-end']}},
-                {name: 'shift', config: {padding: 2}},
                 {name: 'size', config: {apply: expect.any(Function)}},
                 {name: 'hide'},
             ],

@@ -1,4 +1,3 @@
-import type {Placement} from '@floating-ui/vue';
 import type {CSSProperties, Ref} from 'vue';
 
 import {autoUpdate, flip, hide, offset, shift, size, useFloating} from '@floating-ui/vue';
@@ -11,21 +10,6 @@ import {ensureRefValueExists} from '../internal/reactivity';
  * the element from a child component's exposed handle (the `OptionList` case).
  */
 type ElementRef = Readonly<Ref<HTMLElement | null>>;
-
-/**
- * Overrides for the floating-ui layout policy. Every value defaults to the family standard,
- * so the knob is a no-op until a consumer opts in.
- */
-export interface ListboxFloatingOptions {
-    /** floating-ui placement of the popup (default `'bottom-start'`). */
-    placement?: Placement;
-    /** `offset()` main-axis distance between reference and popup, in px (default `4`). */
-    offset?: number;
-    /** `flip()` fallback placements tried when the primary placement overflows (default `['top-start']`). */
-    fallbackPlacements?: Placement[];
-    /** `shift()` viewport padding, in px (default `8`). */
-    shiftPadding?: number;
-}
 
 export interface UseListboxOptions {
     /** the component root — click-outside is measured against it (the popup stays inside it). */
@@ -53,8 +37,6 @@ export interface UseListboxOptions {
     onDismiss: () => void;
     /** click-outside disposition. SingleSelect closes; Combobox reverts-then-closes. */
     onOutside: () => void;
-    /** floating-ui layout-policy overrides — layout is the caller's business, not the core's. */
-    floatingOptions?: ListboxFloatingOptions;
     /**
      * Whether a committing CLEAR ENTRY currently renders above the option list (the
      * `clearLabel` feature on SingleSelect/Combobox). The entry lives OUTSIDE the index
@@ -113,7 +95,6 @@ export const useListbox = (options: UseListboxOptions) => {
         onCommit,
         onDismiss,
         onOutside,
-        floatingOptions = {},
         clearEntry,
         onClearCommit,
         typeaheadLabels,
@@ -401,11 +382,11 @@ export const useListbox = (options: UseListboxOptions) => {
         // autoUpdate already recomputes on ancestor scroll, which is what a fixed popup
         // needs to stay glued to its trigger.
         strategy: 'fixed',
-        placement: floatingOptions.placement ?? 'bottom-start',
+        placement: 'bottom-start',
         middleware: [
-            offset(floatingOptions.offset ?? 4),
-            flip({fallbackPlacements: floatingOptions.fallbackPlacements ?? ['top-start']}),
-            shift({padding: floatingOptions.shiftPadding ?? 8}),
+            offset(4),
+            flip({fallbackPlacements: ['top-start']}),
+            shift({padding: 8}),
             // `elements.floating` is the `.ui-menu-anchor` box, not the <ul>. Sizing it to the
             // trigger is what keeps `--ui-menu-min-width: 100%` meaning "as wide as the
             // trigger" after the teleport — the menu's percentage resolves against this box.
