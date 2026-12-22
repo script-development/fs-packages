@@ -1,6 +1,6 @@
 {
     "name": "@script-development/fs-toast",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Component-agnostic toast queue service for Vue 3 — FIFO management, you bring the component",
     "homepage": "https://packages.script.nl/packages/toast",
     "license": "MIT",
@@ -42,7 +42,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "vue-component-type-helpers": "^3.4.1"
+        "vue-component-type-helpers": "^3.4.3"
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",

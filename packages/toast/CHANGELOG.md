@@ -1,5 +1,12 @@
 # @script-development/fs-toast
 
+## 0.2.1 — 2026-12-22
+
+### Patch Changes
+
+- `vue-component-type-helpers` moves to `^3.4.3`, and the `vue` peer range to `^3.5.47`. No change in behavior: the package only supplies the `ComponentProps` type.
+- `dist` no longer ships source maps or source comments, and `package.json` declares `sideEffects: false`.
+
 ## 0.2.0
 
 ### Minor Changes

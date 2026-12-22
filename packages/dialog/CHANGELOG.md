@@ -1,5 +1,11 @@
 # @script-development/fs-dialog
 
+## 0.6.1 — 2026-12-22
+
+### Patch Changes
+
+- `vue-component-type-helpers` moves to `^3.4.3`, and the `vue` peer range to `^3.5.47`. No change in behavior: the package only supplies the `ComponentProps` type.
+
 ## 0.6.0 — 2026-11-07
 
 ### Minor Changes
