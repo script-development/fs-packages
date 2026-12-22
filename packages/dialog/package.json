@@ -1,6 +1,6 @@
 {
     "name": "@script-development/fs-dialog",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "description": "Component-agnostic dialog stack service for Vue 3 — LIFO management with error middleware, you bring the component",
     "homepage": "https://packages.script.nl/packages/dialog",
     "license": "MIT",
@@ -42,7 +42,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "vue-component-type-helpers": "^3.4.1"
+        "vue-component-type-helpers": "^3.4.3"
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
