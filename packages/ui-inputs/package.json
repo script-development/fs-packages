@@ -47,12 +47,12 @@
         "@floating-ui/vue": "^2.0.1"
     },
     "devDependencies": {
-        "@vitejs/plugin-vue": "^6.1.1",
+        "@vitejs/plugin-vue": "^6.1.2",
         "@vue/test-utils": "^2.6.0",
         "happy-dom": "^21.0.3",
         "unplugin-vue": "^8.0.1",
         "vue": "^3.5.47",
-        "vue-tsc": "^3.3.14"
+        "vue-tsc": "^3.4.3"
     },
     "peerDependencies": {
         "vue": "^3.5.47"
