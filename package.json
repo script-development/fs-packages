@@ -49,7 +49,7 @@
     },
     "overrides": {
         "esbuild": "^0.28.1",
-        "js-beautify": "^2.0.3",
+        "js-beautify": "^2.1.0",
         "typed-rest-client": {
             "qs": "^6.16.0"
         },
