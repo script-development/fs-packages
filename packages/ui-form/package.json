@@ -45,7 +45,7 @@
         "typecheck": "vue-tsc --noEmit"
     },
     "dependencies": {
-        "@floating-ui/vue": "^2.0.1"
+        "@floating-ui/vue": "^2.0.2"
     },
     "devDependencies": {
         "@vitejs/plugin-vue": "^6.1.2",
