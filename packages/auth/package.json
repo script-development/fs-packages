@@ -48,13 +48,13 @@
         "axios": "^1.22.0",
         "axios-mock-adapter": "^2.1.0",
         "happy-dom": "^21.0.3",
-        "vue": "^3.5.47",
+        "vue": "^3.5.48",
         "vue-router": "^5.7.5"
     },
     "peerDependencies": {
         "@script-development/fs-http": "^0.6.0 || ^0.7.0",
         "@script-development/fs-router": "^0.3.0",
-        "vue": "^3.5.47",
+        "vue": "^3.5.48",
         "vue-router": "^5.7.5"
     },
     "engines": {
